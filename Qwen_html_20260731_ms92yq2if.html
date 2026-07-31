@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Прилагательные и противоположности</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-attachment: fixed;
+    color: #2d2d5a;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .container {
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 24px;
+    padding: clamp(20px, 4vw, 40px);
+    width: 100%;
+    max-width: 760px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+    animation: containerIn 0.6s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes containerIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  h1 {
+    text-align: center;
+    font-size: clamp(22px, 4.5vw, 32px);
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    font-weight: 600;
+  }
+  button:active { transform: scale(0.96); }
+  .menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    background: linear-gradient(135deg, #fff, #f5f7ff);
+    color: #4a4a8a;
+    padding: 20px 24px;
+    border-radius: 16px;
+    font-size: clamp(16px, 3.5vw, 20px);
+    margin: 12px 0;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+    border: 2px solid transparent;
+    text-align: left;
+  }
+  .menu-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.3);
+    border-color: #667eea;
+  }
+  .menu-btn .emoji { font-size: 32px; }
+  .menu-btn .text { flex: 1; }
+  .menu-btn .text small { display: block; font-size: 13px; color: #888; font-weight: 400; margin-top: 4px; }
+  .back-btn {
+    background: #eef0ff;
+    color: #667eea;
+    padding: 10px 18px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 15px;
+  }
+  .back-btn:hover { background: #dde1ff; }
+
+  /* УРОВЕНЬ 1 */
+  .progress {
+    text-align: center;
+    color: #667eea;
+    font-weight: 600;
+    margin: 8px 0 16px;
+    font-size: 15px;
+  }
+  .card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: clamp(30px, 6vw, 50px) 24px;
+    border-radius: 20px;
+    text-align: center;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    margin: 16px 0;
+    cursor: pointer;
+    transition: transform 0.3s;
+    animation: cardIn 0.5s cubic-bezier(.2,.9,.3,1.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+    animation: shimmer 6s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.9) rotateY(-15deg); }
+    to   { opacity: 1; transform: scale(1) rotateY(0); }
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card .word {
+    font-size: clamp(36px, 8vw, 56px);
+    font-weight: 800;
+    margin-bottom: 14px;
+    letter-spacing: -1px;
+    position: relative;
+    z-index: 1;
+  }
+  .card .trans {
+    font-size: clamp(16px, 3.5vw, 20px);
+    opacity: 0.9;
+    margin-bottom: 10px;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+  .card .translation {
+    font-size: clamp(20px, 4.5vw, 26px);
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+  .card-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .card-controls button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+    flex: 1;
+    min-width: 120px;
+  }
+  .card-controls button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(102, 126, 234, 0.4); }
+  .hint {
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    margin-top: 12px;
+    font-style: italic;
+  }
+
+  /* УРОВЕНЬ 2 */
+  .quiz-question {
+    background: linear-gradient(135deg, #f5f7ff, #fff);
+    padding: clamp(20px, 4vw, 30px);
+    border-radius: 18px;
+    margin: 16px 0;
+    border-left: 5px solid #667eea;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.1);
+    animation: slideIn 0.5s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .quiz-sentence {
+    font-size: clamp(16px, 3.5vw, 20px);
+    margin-bottom: 12px;
+    color: #333;
+    line-height: 1.5;
+  }
+  .quiz-sentence:last-of-type { margin-bottom: 20px; }
+  .blank {
+    color: #667eea;
+    font-weight: 700;
+    border-bottom: 3px dashed #667eea;
+    padding: 0 4px;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+  .quiz-option {
+    background: white;
+    border: 2px solid #e0e4ff;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: clamp(15px, 3.5vw, 18px);
+    font-weight: 600;
+    color: #4a4a8a;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .quiz-option:hover:not(.disabled) {
+    border-color: #667eea;
+    background: #f0f3ff;
+    transform: translateY(-2px);
+  }
+  .quiz-option.correct {
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    color: white;
+    border-color: #4caf50;
+    animation: pulse 0.6s;
+  }
+  .quiz-option.wrong {
+    background: linear-gradient(135deg, #f44336, #ef5350);
+    color: white;
+    border-color: #f44336;
+    animation: shake 0.5s;
+  }
+  .quiz-option.disabled { cursor: default; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .result {
+    text-align: center;
+    padding: 30px 20px;
+    font-size: clamp(18px, 4vw, 24px);
+    color: #4a4a8a;
+    animation: fadeIn 0.5s;
+  }
+  .result .big { font-size: clamp(32px, 7vw, 48px); margin: 16px 0; font-weight: 800; }
+  .result button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 17px;
+    margin-top: 16px;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  }
+
+  /* УРОВЕНЬ 3 */
+  .typing-area {
+    background: linear-gradient(135deg, #f5f7ff, #fff);
+    padding: clamp(24px, 5vw, 40px);
+    border-radius: 20px;
+    text-align: center;
+    margin: 16px 0;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.1);
+  }
+  .typing-word {
+    font-size: clamp(32px, 8vw, 56px);
+    letter-spacing: clamp(4px, 1.5vw, 10px);
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    margin: 20px 0;
+    min-height: 70px;
+    word-break: break-word;
+  }
+  .typing-word span {
+    display: inline-block;
+    padding: 4px 2px;
+    transition: all 0.25s;
+    border-radius: 6px;
+  }
+  .typing-word .correct {
+    color: #2e7d32;
+    background: #c8e6c9;
+    animation: popIn 0.3s;
+  }
+  .typing-word .wrong {
+    color: #c62828;
+    background: #ffcdd2;
+    animation: shake 0.3s;
+  }
+  .typing-word .pending { color: #bbb; }
+  .typing-word .current {
+    color: #4a4a8a;
+    border-bottom: 4px solid #667eea;
+    animation: blink 1s infinite;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  @keyframes blink {
+    0%, 100% { border-bottom-color: #667eea; }
+    50% { border-bottom-color: transparent; }
+  }
+  .typing-info {
+    color: #667eea;
+    font-size: 15px;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  .typing-controls {
+    text-align: center;
+    margin-top: 16px;
+  }
+  .typing-controls button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+  }
+
+  /* Прогресс-бар */
+  .progress-bar {
+    height: 8px;
+    background: #e0e4ff;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0 16px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #f093fb);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>✨ Прилагательные и противоположности</h1>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div id="menu" class="screen active">
+    <button class="menu-btn" onclick="startLevel(1)">
+      <span class="emoji">🎴</span>
+      <span class="text">Уровень 1<small>Флеш-карточки</small></span>
+    </button>
+    <button class="menu-btn" onclick="startLevel(2)">
+      <span class="emoji">📝</span>
+      <span class="text">Уровень 2<small>Квиз с предложениями</small></span>
+    </button>
+    <button class="menu-btn" onclick="startLevel(3)">
+      <span class="emoji">⌨️</span>
+      <span class="text">Уровень 3<small>Печатай на слух</small></span>
+    </button>
+  </div>
+
+  <!-- УРОВЕНЬ 1 -->
+  <div id="level1" class="screen">
+    <button class="back-btn" onclick="showMenu()">← Назад</button>
+    <div class="progress" id="l1-progress"></div>
+    <div class="card" id="l1-card" onclick="speakWord()">
+      <div class="word" id="l1-word"></div>
+      <div class="trans" id="l1-trans"></div>
+      <div class="translation" id="l1-translation"></div>
+    </div>
+    <div class="card-controls">
+      <button onclick="speakWord()">🔊 Озвучить</button>
+      <button onclick="nextCard()">Следующая ➡️</button>
+      <button onclick="shuffleDeck()">🔀 Перемешать</button>
+    </div>
+    <p class="hint">💡 Нажмите на карточку, чтобы услышать слово</p>
+  </div>
+
+  <!-- УРОВЕНЬ 2 -->
+  <div id="level2" class="screen">
+    <button class="back-btn" onclick="showMenu()">← Назад</button>
+    <div class="progress" id="l2-progress"></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="l2-bar" style="width:0%"></div></div>
+    <div id="l2-quiz"></div>
+    <div id="l2-result" class="result" style="display:none;"></div>
+  </div>
+
+  <!-- УРОВЕНЬ 3 -->
+  <div id="level3" class="screen">
+    <button class="back-btn" onclick="showMenu()">← Назад</button>
+    <div class="progress" id="l3-progress"></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="l3-bar" style="width:0%"></div></div>
+    <div class="typing-area">
+      <div class="typing-info">🎧 Слушайте слово и печатайте его</div>
+      <div class="typing-word" id="l3-word"></div>
+      <div class="typing-info" id="l3-info"></div>
+    </div>
+    <div class="typing-controls">
+      <button onclick="playCurrentWord()">🔊 Повторить слово</button>
+    </div>
+    <div id="l3-result" class="result" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+// СЛОВАРЬ
+const words = [
+  {en:'different', ipa:'/ˈdɪfrənt/', ru:'разный'},
+  {en:'same',      ipa:'/seɪm/',     ru:'одинаковый'},
+  {en:'cold',      ipa:'/kəʊld/',    ru:'холодный'},
+  {en:'hot',       ipa:'/hɒt/',      ru:'горячий'},
+  {en:'fat',       ipa:'/fæt/',      ru:'полный / толстый'},
+  {en:'thin',      ipa:'/θɪn/',      ru:'худой / тонкий'},
+  {en:'weak',      ipa:'/wiːk/',     ru:'слабый'},
+  {en:'strong',    ipa:'/strɒŋ/',    ru:'сильный'},
+  {en:'short',     ipa:'/ʃɔːt/',     ru:'короткий / низкий'},
+  {en:'long',      ipa:'/lɒŋ/',      ru:'длинный'},
+  {en:'straight',  ipa:'/streɪt/',   ru:'прямой'},
+  {en:'curly',     ipa:'/ˈkɜːli/',   ru:'кудрявый'},
+  {en:'dark',      ipa:'/dɑːk/',     ru:'тёмный'},
+  {en:'fair',      ipa:'/feə/',      ru:'светлый'},
+  {en:'hungry',    ipa:'/ˈhʌŋɡri/',  ru:'голодный'},
+  {en:'thirsty',   ipa:'/ˈθɜːsti/',  ru:'хочущий пить'},
+  {en:'young',     ipa:'/jʌŋ/',      ru:'молодой'},
+  {en:'old',       ipa:'/əʊld/',     ru:'старый'},
+  {en:'good',      ipa:'/ɡʊd/',      ru:'хороший'},
+  {en:'bad',       ipa:'/bæd/',      ru:'плохой'},
+  {en:'big',       ipa:'/bɪɡ/',      ru:'большой'},
+  {en:'small',     ipa:'/smɔːl/',    ru:'маленький'},
+  {en:'funny',     ipa:'/ˈfʌni/',    ru:'весёлый / смешной'},
+  {en:'sad',       ipa:'/sæd/',      ru:'грустный'},
+  {en:'naughty',   ipa:'/ˈnɔːti/',   ru:'непослушный'},
+  {en:'obedient',  ipa:'/əˈbiːdiənt/', ru:'послушный'},
+  {en:'angry',     ipa:'/ˈæŋɡri/',   ru:'злой'},
+  {en:'kind',      ipa:'/kaɪnd/',    ru:'добрый'},
+  {en:'tired',     ipa:'/ˈtaɪəd/',   ru:'уставший'},
+  {en:'active',    ipa:'/ˈæktɪv/',   ru:'активный'},
+  {en:'clever',    ipa:'/ˈklevə/',   ru:'умный'},
+  {en:'silly',     ipa:'/ˈsɪli/',    ru:'глупый'},
+  {en:'beautiful', ipa:'/ˈbjuːtɪfl/', ru:'красивый'},
+  {en:'ugly',      ipa:'/ˈʌɡli/',    ru:'уродливый'},
+  {en:'loud',      ipa:'/laʊd/',     ru:'громкий'},
+  {en:'quiet',     ipa:'/ˈkwaɪət/',  ru:'тихий'}
+];
+
+// КВiz-предложения: для каждого слова 2 предложения с ОДНОЗНАЧНЫМ контекстом
+const quizData = [
+  {answer:'different', sentences:[
+    'These two apples are NOT the ___ — one is red and one is green.',
+    'My shoes are ___ from yours: mine are black and yours are white.'
+  ], options:['different','same','big','small']},
+  {answer:'same', sentences:[
+    'My sister and I wear ___ dresses — they are identical.',
+    'We go to the ___ school every day, it is one school for both of us.'
+  ], options:['same','different','old','new']},
+  {answer:'cold', sentences:[
+    'In winter the weather is very ___ and we wear warm coats.',
+    'The ice cream is ___ because it was in the freezer.'
+  ], options:['cold','hot','wet','dry']},
+  {answer:'hot', sentences:[
+    "Don't touch the kettle! The water inside is boiling and very ___.",
+    'The sun in the desert is very ___ — you need a hat and water.'
+  ], options:['hot','cold','soft','quiet']},
+  {answer:'fat', sentences:[
+    'The sumo wrestler is very ___ and heavy, he eats a lot.',
+    'After eating too many cakes, the cat became ___ and round.'
+  ], options:['fat','thin','tall','short']},
+  {answer:'thin', sentences:[
+    'The supermodel is very ___ and slim, she eats little.',
+    'This paper is very ___ — you can see the light through it.'
+  ], options:['thin','fat','strong','weak']},
+  {answer:'weak', sentences:[
+    'The old man is very ___ — he cannot lift the heavy box.',
+    'After being ill, the boy felt ___ and could not run.'
+  ], options:['weak','strong','fast','loud']},
+  {answer:'strong', sentences:[
+    'The bodybuilder is very ___ — he lifts heavy weights every day.',
+    'The lion is a ___ animal — it can carry a big animal in its mouth.'
+  ], options:['strong','weak','small','sad']},
+  {answer:'short', sentences:[
+    'This story is very ___ — only three sentences long.',
+    'The little boy is very ___ — only one metre tall.'
+  ], options:['short','long','tall','fat']},
+  {answer:'long', sentences:[
+    'The Nile is a very ___ river — thousands of kilometres.',
+    'The giraffe has got a very ___ neck to reach high leaves.'
+  ], options:['long','short','thin','weak']},
+  {answer:'straight', sentences:[
+    'Draw a ___ line with a ruler — no curves, no bends.',
+    'Her hair is ___ — no curls at all, it goes down without waves.'
+  ], options:['straight','curly','short','long']},
+  {answer:'curly', sentences:[
+    'Her hair is full of curls — it is very ___.',
+    'The poodle has got ___ hair, it looks like small rings.'
+  ], options:['curly','straight','dark','fair']},
+  {answer:'dark', sentences:[
+    'At night the sky is ___ and we can see the stars and the moon.',
+    'Turn on the light, the room is too ___ to read a book.'
+  ], options:['dark','fair','loud','quiet']},
+  {answer:'fair', sentences:[
+    'She has got ___ hair — almost white, not brown or black.',
+    'His skin is very ___ and burns quickly in the sun.'
+  ], options:['fair','dark','curly','straight']},
+  {answer:'hungry', sentences:[
+    'I want to eat a sandwich — I am very ___.',
+    "My stomach is empty because I haven't eaten all day, I'm ___."
+  ], options:['hungry','thirsty','tired','angry']},
+  {answer:'thirsty', sentences:[
+    'I want to drink a glass of water — I am very ___.',
+    'After running in the sun, the dog is ___ and needs water.'
+  ], options:['thirsty','hungry','sad','happy']},
+  {answer:'young', sentences:[
+    'The baby is only one year old — it is very ___.',
+    'My little sister is seven, she is ___ and goes to primary school.'
+  ], options:['young','old','tall','fat']},
+  {answer:'old', sentences:[
+    'My grandfather is ninety years ___ — he has got white hair.',
+    'This house is one hundred years ___ — it was built in 1925.'
+  ], options:['old','young','new','small']},
+  {answer:'good', sentences:[
+    'You got ten out of ten in the test — that is very ___!',
+    'The food in this restaurant is ___ — everyone likes it.'
+  ], options:['good','bad','ugly','silly']},
+  {answer:'bad', sentences:[
+    'You got zero out of ten in the test — that is very ___.',
+    'The weather today is ___ — it rains and there is a storm.'
+  ], options:['bad','good','beautiful','kind']},
+  {answer:'big', sentences:[
+    'An elephant is a very ___ animal — it is huge.',
+    'We live in a ___ house with ten rooms and a large garden.'
+  ], options:['big','small','thin','short']},
+  {answer:'small', sentences:[
+    'An ant is a very ___ insect — you can barely see it.',
+    'This T-shirt is too ___ for me — I need a bigger size.'
+  ], options:['small','big','long','fat']},
+  {answer:'funny', sentences:[
+    'The clown makes everyone laugh — he is very ___.',
+    'My grandpa tells ___ jokes and we laugh for hours.'
+  ], options:['funny','sad','angry','tired']},
+  {answer:'sad', sentences:[
+    'When your best friend moves away, you feel ___ and want to cry.',
+    'The end of the film was ___ — the dog died and everyone cried.'
+  ], options:['sad','funny','angry','active']},
+  {answer:'naughty', sentences:[
+    'The boy broke the window on purpose — he is very ___.',
+    "The child doesn't listen to mum and always runs away — he's ___."
+  ], options:['naughty','obedient','kind','quiet']},
+  {answer:'obedient', sentences:[
+    'The dog always listens to its owner — it is very ___.',
+    'She does her homework and helps her mum — she is an ___ girl.'
+  ], options:['obedient','naughty','silly','ugly']},
+  {answer:'angry', sentences:[
+    'When someone breaks your favourite toy, you feel ___ and shout.',
+    'The teacher is ___ because the students are talking in the lesson.'
+  ], options:['angry','kind','tired','sad']},
+  {answer:'kind', sentences:[
+    'She always helps people and gives them presents — she is very ___.',
+    'The nurse was very ___ to the sick children in the hospital.'
+  ], options:['kind','angry','ugly','silly']},
+  {answer:'tired', sentences:[
+    'After running a marathon, you feel very ___ and want to sleep.',
+    "I worked all day and didn't rest — now I'm very ___."
+  ], options:['tired','active','hungry','funny']},
+  {answer:'active', sentences:[
+    'He plays football every day and runs a lot — he is very ___.',
+    'The children are very ___ — they jump, dance and play all day.'
+  ], options:['active','tired','sad','quiet']},
+  {answer:'clever', sentences:[
+    'She solves difficult maths problems quickly — she is very ___.',
+    'The student reads many books and knows a lot — he is ___.'
+  ], options:['clever','silly','ugly','weak']},
+  {answer:'silly', sentences:[
+    'He does stupid things and makes no sense — he is very ___.',
+    "Don't be ___ — of course elephants cannot fly!"
+  ], options:['silly','clever','kind','strong']},
+  {answer:'beautiful', sentences:[
+    'The sunset with pink and gold colours is very ___.',
+    'The princess in the fairy tale is very ___ — everyone admires her.'
+  ], options:['beautiful','ugly','silly','naughty']},
+  {answer:'ugly', sentences:[
+    'The monster in the film was ___ and scary to look at.',
+    'The old broken chair is ___ — we need a new one.'
+  ], options:['ugly','beautiful','kind','active']},
+  {answer:'loud', sentences:[
+    'The rock concert was very ___ — my ears hurt.',
+    "The baby is crying very ___ — we can't sleep."
+  ], options:['loud','quiet','thin','sad']},
+  {answer:'quiet', sentences:[
+    'The library is a ___ place — people read books in silence.',
+    "Please be ___ — the baby is sleeping and we can't make noise."
+  ], options:['quiet','loud','fat','angry']}
+];
+
+// ОЗВУЧКА
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = 0.85;
+  u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+
+// НАВИГАЦИЯ
+function showMenu() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('menu').classList.add('active');
+  window.speechSynthesis.cancel();
+}
+function startLevel(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('level'+n).classList.add('active');
+  if (n===1) initLevel1();
+  if (n===2) initLevel2();
+  if (n===3) initLevel3();
+}
+
+// УТИЛИТА ПЕРЕМЕШИВАНИЯ
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i=a.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// УРОВЕНЬ 1
+let deck = [], deckIndex = 0;
+function initLevel1() {
+  deck = shuffle(words);
+  deckIndex = 0;
+  showCard();
+}
+function showCard() {
+  const item = deck[deckIndex];
+  const card = document.getElementById('l1-card');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'cardIn 0.5s cubic-bezier(.2,.9,.3,1.2)';
+  document.getElementById('l1-word').textContent = item.en;
+  document.getElementById('l1-trans').textContent = item.ipa;
+  document.getElementById('l1-translation').textContent = item.ru;
+  document.getElementById('l1-progress').textContent = `Карточка ${deckIndex+1} из ${deck.length}`;
+  setTimeout(() => speak(item.en), 300);
+}
+function speakWord() { speak(deck[deckIndex].en); }
+function nextCard() {
+  deckIndex = (deckIndex+1) % deck.length;
+  showCard();
+}
+function shuffleDeck() {
+  deck = shuffle(words);
+  deckIndex = 0;
+  showCard();
+}
+
+// УРОВЕНЬ 2
+let quizQueue = [], quizIndex = 0, quizScore = 0;
+function initLevel2() {
+  quizQueue = shuffle(quizData).slice(0, 10);
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById('l2-result').style.display = 'none';
+  showQuiz();
+}
+function showQuiz() {
+  if (quizIndex >= quizQueue.length) {
+    document.getElementById('l2-quiz').innerHTML = '';
+    const r = document.getElementById('l2-result');
+    r.style.display = 'block';
+    const percent = Math.round(quizScore/quizQueue.length*100);
+    let emoji = '🎉';
+    if (percent < 50) emoji = '💪';
+    else if (percent < 80) emoji = '👍';
+    r.innerHTML = `
+      <div>${emoji} Готово!</div>
+      <div class="big">${quizScore} / ${quizQueue.length}</div>
+      <div>Правильных ответов: ${percent}%</div>
+      <button onclick="initLevel2()">🔄 Ещё раз</button>
+    `;
+    return;
+  }
+  const q = quizQueue[quizIndex];
+  document.getElementById('l2-progress').textContent = `Вопрос ${quizIndex+1} из ${quizQueue.length} • Счёт: ${quizScore}`;
+  document.getElementById('l2-bar').style.width = (quizIndex/quizQueue.length*100) + '%';
+  const opts = shuffle(q.options);
+  const sentencesHtml = q.sentences.map(s =>
+    `<div class="quiz-sentence">${s.replace('___', '<span class="blank">______</span>')}</div>`
+  ).join('');
+  const optsHtml = opts.map(o =>
+    `<div class="quiz-option" onclick="answerQuiz(this,'${o}','${q.answer}')">${o}</div>`
+  ).join('');
+  document.getElementById('l2-quiz').innerHTML = `
+    <div class="quiz-question">
+      ${sentencesHtml}
+      <div class="quiz-options">${optsHtml}</div>
+    </div>
+  `;
+}
+function answerQuiz(el, chosen, correct) {
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(o => { o.onclick = null; o.classList.add('disabled'); });
+  if (chosen === correct) {
+    el.classList.add('correct');
+    quizScore++;
+    speak(correct);
+  } else {
+    el.classList.add('wrong');
+    options.forEach(o => { if (o.textContent === correct) o.classList.add('correct'); });
+  }
+  setTimeout(() => {
+    quizIndex++;
+    showQuiz();
+  }, 1600);
+}
+
+// УРОВЕНЬ 3
+let typingWords = [], typingIndex = 0, typingPos = 0;
+let typingCorrect = 0, typingTotal = 0, typedFlags = [];
+
+function initLevel3() {
+  typingWords = shuffle(words.map(w => w.en)).slice(0, 7);
+  typingIndex = 0;
+  typingCorrect = 0;
+  typingTotal = 0;
+  document.getElementById('l3-result').style.display = 'none';
+  document.getElementById('l3-info').textContent = '';
+  showTypingWord();
+}
+function showTypingWord() {
+  if (typingIndex >= typingWords.length) {
+    document.getElementById('l3-word').innerHTML = '';
+    const r = document.getElementById('l3-result');
+    r.style.display = 'block';
+    const percent = Math.round(typingCorrect/typingTotal*100);
+    r.innerHTML = `
+      <div>🎉 Готово!</div>
+      <div class="big">${typingCorrect} / ${typingTotal}</div>
+      <div>Верных букв: ${percent}%</div>
+      <button onclick="initLevel3()">🔄 Ещё раз</button>
+    `;
+    return;
+  }
+  document.getElementById('l3-progress').textContent = `Слово ${typingIndex+1} из ${typingWords.length}`;
+  document.getElementById('l3-bar').style.width = (typingIndex/typingWords.length*100) + '%';
+  typingPos = 0;
+  typedFlags = [];
+  renderTypingWord();
+  setTimeout(() => speak(typingWords[typingIndex]), 300);
+}
+function renderTypingWord() {
+  const word = typingWords[typingIndex];
+  let html = '';
+  for (let i=0; i<word.length; i++) {
+    let cls = 'pending';
+    if (i < typingPos) cls = typedFlags[i] ? 'correct' : 'wrong';
+    else if (i === typingPos) cls = 'current';
+    html += `<span class="${cls}">${word[i]}</span>`;
+  }
+  document.getElementById('l3-word').innerHTML = html;
+}
+function handleKey(e) {
+  if (!document.getElementById('level3').classList.contains('active')) return;
+  if (typingIndex >= typingWords.length) return;
+  const word = typingWords[typingIndex];
+  if (e.key.length !== 1) return;
+  const ch = e.key.toLowerCase();
+  if (!/[a-z]/.test(ch)) return;
+  const expected = word[typingPos];
+  typingTotal++;
+  if (ch === expected) {
+    typedFlags[typingPos] = true;
+    typingCorrect++;
+  } else {
+    typedFlags[typingPos] = false;
+  }
+  typingPos++;
+  renderTypingWord();
+  if (typingPos >= word.length) {
+    setTimeout(() => {
+      typingIndex++;
+      showTypingWord();
+    }, 900);
+  }
+}
+function playCurrentWord() {
+  if (typingIndex < typingWords.length) speak(typingWords[typingIndex]);
+}
+
+document.addEventListener('keydown', handleKey);
+</script>
+</body>
+</html>
