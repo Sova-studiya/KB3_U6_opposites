@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Прилагательные и противоположности</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -283,6 +283,8 @@
     text-align: center;
     margin: 16px 0;
     box-shadow: 0 8px 24px rgba(102, 126, 234, 0.1);
+    cursor: text;
+    position: relative;
   }
   .typing-word {
     font-size: clamp(32px, 8vw, 56px);
@@ -333,6 +335,10 @@
   .typing-controls {
     text-align: center;
     margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
   }
   .typing-controls button {
     background: linear-gradient(135deg, #667eea, #764ba2);
@@ -341,6 +347,40 @@
     border-radius: 12px;
     font-size: 15px;
     box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+    flex: 1;
+    min-width: 140px;
+  }
+
+  /* Скрытый input для мобильной клавиатуры */
+  #l3-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    font-size: 16px; /* Предотвращает зум на iOS */
+  }
+  /* Визуальный индикатор активного поля ввода */
+  .typing-tap-hint {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+    animation: pulseHint 2s infinite;
+  }
+  @keyframes pulseHint {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  /* Показываем подсказку только на тач-устройствах */
+  @media (hover: none) and (pointer: coarse) {
+    .typing-tap-hint { display: inline-block; }
   }
 
   /* Прогресс-бар */
@@ -410,13 +450,22 @@
     <button class="back-btn" onclick="showMenu()">← Назад</button>
     <div class="progress" id="l3-progress"></div>
     <div class="progress-bar"><div class="progress-bar-fill" id="l3-bar" style="width:0%"></div></div>
-    <div class="typing-area">
+    <div class="typing-area" id="l3-typing-area">
       <div class="typing-info">🎧 Слушайте слово и печатайте его</div>
       <div class="typing-word" id="l3-word"></div>
       <div class="typing-info" id="l3-info"></div>
+      <!-- Скрытый input для вызова клавиатуры на мобильных -->
+      <input type="text" id="l3-input"
+             autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false"
+             inputmode="latin" lang="en">
+      <div class="typing-tap-hint" id="l3-tap-hint" onclick="focusTypingInput()">
+        👆 Нажмите, чтобы открыть клавиатуру
+      </div>
     </div>
     <div class="typing-controls">
       <button onclick="playCurrentWord()">🔊 Повторить слово</button>
+      <button onclick="focusTypingInput()">⌨️ Открыть клавиатуру</button>
     </div>
     <div id="l3-result" class="result" style="display:none;"></div>
   </div>
@@ -463,7 +512,7 @@ const words = [
   {en:'quiet',     ipa:'/ˈkwaɪət/',  ru:'тихий'}
 ];
 
-// КВiz-предложения: для каждого слова 2 предложения с ОДНОЗНАЧНЫМ контекстом
+// КВiz-предложения
 const quizData = [
   {answer:'different', sentences:[
     'These two apples are NOT the ___ — one is red and one is green.',
@@ -627,6 +676,7 @@ function showMenu() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('menu').classList.add('active');
   window.speechSynthesis.cancel();
+  blurTypingInput();
 }
 function startLevel(n) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -739,6 +789,15 @@ function answerQuiz(el, chosen, correct) {
 // УРОВЕНЬ 3
 let typingWords = [], typingIndex = 0, typingPos = 0;
 let typingCorrect = 0, typingTotal = 0, typedFlags = [];
+let isTouchDevice = false;
+
+// Определяем тач-устройство
+function detectTouch() {
+  isTouchDevice = ('ontouchstart' in window) ||
+                  (navigator.maxTouchPoints > 0) ||
+                  (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+}
+detectTouch();
 
 function initLevel3() {
   typingWords = shuffle(words.map(w => w.en)).slice(0, 7);
@@ -747,20 +806,24 @@ function initLevel3() {
   typingTotal = 0;
   document.getElementById('l3-result').style.display = 'none';
   document.getElementById('l3-info').textContent = '';
+  const input = document.getElementById('l3-input');
+  input.value = '';
   showTypingWord();
 }
+
 function showTypingWord() {
   if (typingIndex >= typingWords.length) {
     document.getElementById('l3-word').innerHTML = '';
     const r = document.getElementById('l3-result');
     r.style.display = 'block';
-    const percent = Math.round(typingCorrect/typingTotal*100);
+    const percent = typingTotal > 0 ? Math.round(typingCorrect/typingTotal*100) : 0;
     r.innerHTML = `
       <div>🎉 Готово!</div>
       <div class="big">${typingCorrect} / ${typingTotal}</div>
       <div>Верных букв: ${percent}%</div>
       <button onclick="initLevel3()">🔄 Ещё раз</button>
     `;
+    blurTypingInput();
     return;
   }
   document.getElementById('l3-progress').textContent = `Слово ${typingIndex+1} из ${typingWords.length}`;
@@ -768,8 +831,16 @@ function showTypingWord() {
   typingPos = 0;
   typedFlags = [];
   renderTypingWord();
-  setTimeout(() => speak(typingWords[typingIndex]), 300);
+  // Очищаем input перед новым словом
+  const input = document.getElementById('l3-input');
+  input.value = '';
+  // На мобильных — автоматически фокусируем input, чтобы вызвать клавиатуру
+  setTimeout(() => {
+    focusTypingInput();
+    speak(typingWords[typingIndex]);
+  }, 350);
 }
+
 function renderTypingWord() {
   const word = typingWords[typingIndex];
   let html = '';
@@ -781,15 +852,64 @@ function renderTypingWord() {
   }
   document.getElementById('l3-word').innerHTML = html;
 }
-function handleKey(e) {
+
+// Фокус на скрытый input — вызывает клавиатуру на мобильных
+function focusTypingInput() {
+  const input = document.getElementById('l3-input');
+  // На iOS нужно сначала blur, потом focus с задержкой
+  input.blur();
+  setTimeout(() => {
+    input.focus();
+    // Устанавливаем курсор в конец
+    input.setSelectionRange(input.value.length, input.value.length);
+  }, 50);
+}
+
+function blurTypingInput() {
+  const input = document.getElementById('l3-input');
+  if (input) input.blur();
+}
+
+// Обработка ввода через событие input (работает и на десктопе, и на мобильных)
+function handleInput(e) {
   if (!document.getElementById('level3').classList.contains('active')) return;
   if (typingIndex >= typingWords.length) return;
+
+  const input = e.target;
+  const value = input.value;
+
+  // Обрабатываем каждый новый символ
+  while (value.length > 0 && typingPos < typingWords[typingIndex].length) {
+    const ch = value[0].toLowerCase();
+    // Берём первый символ
+    processChar(ch);
+    // Убираем обработанный символ из value
+    input.value = value.slice(1);
+    // Обновляем value для следующей итерации
+    break; // Обрабатываем по одному символу
+  }
+
+  // Если в input что-то осталось (например, при быстрой печати) — обработаем
+  if (input.value.length > 0 && typingPos < typingWords[typingIndex].length) {
+    const remaining = input.value;
+    for (let i = 0; i < remaining.length && typingPos < typingWords[typingIndex].length; i++) {
+      processChar(remaining[i].toLowerCase());
+    }
+    input.value = '';
+  }
+}
+
+function processChar(ch) {
+  if (typingIndex >= typingWords.length) return;
+  if (typingPos >= typingWords[typingIndex].length) return;
+
   const word = typingWords[typingIndex];
-  if (e.key.length !== 1) return;
-  const ch = e.key.toLowerCase();
+  // Игнорируем не-буквы
   if (!/[a-z]/.test(ch)) return;
+
   const expected = word[typingPos];
   typingTotal++;
+
   if (ch === expected) {
     typedFlags[typingPos] = true;
     typingCorrect++;
@@ -798,17 +918,58 @@ function handleKey(e) {
   }
   typingPos++;
   renderTypingWord();
+
   if (typingPos >= word.length) {
+    // Слово завершено
     setTimeout(() => {
       typingIndex++;
       showTypingWord();
     }, 900);
   }
 }
+
+// Обработка клавиатуры для десктопа (физическая клавиатура)
+function handleKey(e) {
+  if (!document.getElementById('level3').classList.contains('active')) return;
+  if (typingIndex >= typingWords.length) return;
+
+  // На тач-устройствах используем только input event
+  if (isTouchDevice) return;
+
+  if (e.key.length !== 1) return;
+  const ch = e.key.toLowerCase();
+  if (!/[a-z]/.test(ch)) return;
+
+  // Предотвращаем стандартное поведение
+  e.preventDefault();
+  processChar(ch);
+}
+
 function playCurrentWord() {
   if (typingIndex < typingWords.length) speak(typingWords[typingIndex]);
 }
 
+// Клик по области печатания — фокусируем input
+document.addEventListener('DOMContentLoaded', () => {
+  const typingArea = document.getElementById('l3-typing-area');
+  if (typingArea) {
+    typingArea.addEventListener('click', (e) => {
+      // Не фокусируем, если клик был по кнопке
+      if (e.target.tagName === 'BUTTON') return;
+      focusTypingInput();
+    });
+  }
+
+  // Обработчик input для мобильных
+  const input = document.getElementById('l3-input');
+  if (input) {
+    input.addEventListener('input', handleInput);
+    // Предотвращаем вставку
+    input.addEventListener('paste', (e) => e.preventDefault());
+  }
+});
+
+// Обработчик клавиатуры для десктопа
 document.addEventListener('keydown', handleKey);
 </script>
 </body>
